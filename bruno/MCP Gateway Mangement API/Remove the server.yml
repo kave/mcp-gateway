@@ -1,0 +1,36 @@
+info:
+  name: Remove the server
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/adapters/:name"
+  params:
+    - name: name
+      value: fdic-bank-api
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 204 Response
+    description: No Content
+    request:
+      url: "{{baseUrl}}/adapters/:name"
+      method: DELETE
+      params:
+        - name: name
+          value: ""
+          type: path
+    response:
+      status: 204
+      statusText: No Content
+      body:
+        type: text
+        data: ""

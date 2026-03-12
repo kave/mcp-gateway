@@ -1,0 +1,4 @@
+name: Azure Deployment
+variables:
+  - name: baseUrl
+    value: http://<resourceLabel>.<location>.cloudapp.azure.com

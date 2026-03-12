@@ -1,0 +1,39 @@
+info:
+  name: Access the server's running logs
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/adapters/:name/logs"
+  params:
+    - name: name
+      value: ""
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 Response
+    description: Log output
+    request:
+      url: "{{baseUrl}}/adapters/:name/logs"
+      method: GET
+      params:
+        - name: name
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""

@@ -1,0 +1,87 @@
+info:
+  name: Update the deployment
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/adapters/:name"
+  params:
+    - name: name
+      value: ""
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "id": "",
+        "name": "",
+        "imageName": "",
+        "imageVersion": "",
+        "environmentVariables": {},
+        "replicaCount": 0,
+        "protocol": "",
+        "connectionType": "",
+        "description": "",
+        "createdBy": "",
+        "createdAt": "",
+        "lastUpdatedAt": ""
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 Response
+    description: Adapter updated
+    request:
+      url: "{{baseUrl}}/adapters/:name"
+      method: PUT
+      params:
+        - name: name
+          value: ""
+          type: path
+      body:
+        type: json
+        data: |-
+          {
+            "id": "",
+            "name": "",
+            "imageName": "",
+            "imageVersion": "",
+            "environmentVariables": {},
+            "replicaCount": 0,
+            "protocol": "",
+            "connectionType": "",
+            "description": "",
+            "createdBy": "",
+            "createdAt": "",
+            "lastUpdatedAt": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "",
+            "name": "",
+            "imageName": "",
+            "imageVersion": "",
+            "environmentVariables": {},
+            "replicaCount": 0,
+            "protocol": "",
+            "connectionType": "",
+            "description": "",
+            "createdBy": "",
+            "createdAt": "",
+            "lastUpdatedAt": ""
+          }

@@ -1,0 +1,61 @@
+info:
+  name: Check the deployment status of a tool
+  type: http
+  seq: 13
+
+http:
+  method: GET
+  url: "{{baseUrl}}/tools/:name/status"
+  params:
+    - name: name
+      value: ""
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 Response
+    description: Tool deployment status
+    request:
+      url: "{{baseUrl}}/tools/:name/status"
+      method: GET
+      params:
+        - name: name
+          value: ""
+          type: path
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "readyReplicas": 0,
+            "updatedReplicas": 0,
+            "availableReplicas": 0,
+            "image": "",
+            "replicaStatus": ""
+          }
+  - name: 404 Response
+    description: Tool not found
+    request:
+      url: "{{baseUrl}}/tools/:name/status"
+      method: GET
+      params:
+        - name: name
+          value: ""
+          type: path
+    response:
+      status: 404
+      statusText: Not Found
+      body:
+        type: text
+        data: ""

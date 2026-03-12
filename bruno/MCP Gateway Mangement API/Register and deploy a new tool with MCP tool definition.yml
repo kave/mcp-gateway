@@ -1,0 +1,141 @@
+info:
+  name: Register and deploy a new tool with MCP tool definition
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/tools"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "",
+        "imageName": "",
+        "imageVersion": "",
+        "toolDefinition": {
+          "tool": {
+            "name": "",
+            "title": "",
+            "description": "",
+            "type": "http",
+            "properties": {
+              "method": "GET",
+              "path": ""
+            },
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            },
+            "annotations": {
+              "readOnly": false
+            }
+          },
+          "port": 0
+        },
+        "environmentVariables": {},
+        "replicaCount": 0,
+        "description": "",
+        "useWorkloadIdentity": false
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 201 Response
+    description: Tool created
+    request:
+      url: "{{baseUrl}}/tools"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "",
+            "imageName": "",
+            "imageVersion": "",
+            "toolDefinition": {
+              "tool": {
+                "name": "",
+                "title": "",
+                "description": "",
+                "type": "http",
+                "properties": {
+                  "method": "GET",
+                  "path": ""
+                },
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {},
+                  "required": []
+                },
+                "annotations": {
+                  "readOnly": false
+                }
+              },
+              "port": 0
+            },
+            "environmentVariables": {},
+            "replicaCount": 0,
+            "description": "",
+            "useWorkloadIdentity": false
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: "{}"
+  - name: 400 Response
+    description: Bad request
+    request:
+      url: "{{baseUrl}}/tools"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "",
+            "imageName": "",
+            "imageVersion": "",
+            "toolDefinition": {
+              "tool": {
+                "name": "",
+                "title": "",
+                "description": "",
+                "type": "http",
+                "properties": {
+                  "method": "GET",
+                  "path": ""
+                },
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {},
+                  "required": []
+                },
+                "annotations": {
+                  "readOnly": false
+                }
+              },
+              "port": 0
+            },
+            "environmentVariables": {},
+            "replicaCount": 0,
+            "description": "",
+            "useWorkloadIdentity": false
+          }
+    response:
+      status: 400
+      statusText: Bad Request
+      body:
+        type: text
+        data: ""
