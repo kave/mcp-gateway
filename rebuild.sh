@@ -1,8 +1,11 @@
 # !/bin/sh
 
 # 1. Rebuild and push the gateway image
-docker compose -f deployment/docker/docker-compose.yml build mcpgateway
-docker push localhost:5000/microsoft-mcpgateway-service:latest
+
+dotnet publish dotnet/Microsoft.McpGateway.Service/src/Microsoft.McpGateway.Service.csproj -c Release /p:PublishProfile=localhost_5000.pubxml
+
+dotnet publish dotnet/Microsoft.McpGateway.Tools/src/Microsoft.McpGateway.Tools.csproj -c Release /p:PublishProfile=localhost_5000.pubxml
+
 
 # 2. Apply the manifest (picks up imagePullPolicy: Always)
 kubectl apply -f deployment/k8s/local-deployment.yml
