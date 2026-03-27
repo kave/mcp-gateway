@@ -1,0 +1,63 @@
+# MCP Gateway – Local Docker Compose Stack
+#
+# Replaces the manual registry + kubectl apply steps from the README.
+# Run from the repo root so the build contexts resolve correctly.
+#
+# Usage:
+#   docker compose -f deployment/docker/docker-compose.yml up --build
+#
+# To also start sample servers:
+#   docker compose -f deployment/docker/docker-compose.yml \
+#                  -f deployment/docker/docker-compose.samples.yml up --build
+#
+# Note: The gateway mounts your kubeconfig (~/.kube) so it can deploy adapter
+# pods to a running Kubernetes cluster. On Docker Desktop (Mac/Windows),
+# ensure your kubeconfig server URL uses "host.docker.internal" instead of
+# "127.0.0.1" (e.g. https://host.docker.internal:6443). On Linux, the
+# extra_hosts entry below maps host.docker.internal to the Docker host.
+
+services:
+
+  # Local Docker registry – images are pushed here before deployment.
+  # Accessible at localhost:5000 from the host and from Kubernetes nodes.
+  registry:
+    image: registry:2.7
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+  # MCP Gateway Service – control plane + data plane.
+  # Exposes port 8000 (replaces kubectl port-forward).
+  mcpgateway:
+    build:
+      context: ../../dotnet
+      dockerfile: Microsoft.McpGateway.Service/src/Dockerfile
+    image: localhost:5000/microsoft-mcpgateway-service:latest
+    ports:
+      - "8000:8000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    volumes:
+      # Mount kubeconfig so the gateway can deploy adapter pods to Kubernetes.
+      - type: bind
+        source: ${KUBECONFIG:-${HOME}/.kube}
+        target: /root/.kube
+        read_only: true
+    extra_hosts:
+      # Allows the container to reach the Docker host by name.
+      # Required on Linux; Docker Desktop on Mac/Windows provides this automatically.
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # Tool Gateway Router – MCP server that aggregates and routes tool calls.
+  # Internal service; the mcpgateway proxies /mcp requests to it.
+  toolgateway:
+    build:
+      context: ../../dotnet
+      dockerfile: Microsoft.McpGateway.Tools/src/Dockerfile
+    image: localhost:5000/microsoft-mcpgateway-tools:latest
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

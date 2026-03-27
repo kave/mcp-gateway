@@ -1,0 +1,70 @@
+info:
+  name: Deploy and register a new MCP server
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/adapters"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "fdic-bank-api",
+        "imageName": "fdic-bank-find-mcp-server",
+        "imageVersion": "main",
+        "description": "fdic bank api's",
+        "environmentVariables": {
+          "MCP_TRANSPORT": "sse",
+          "MCP_SSE_ADDR": "0.0.0.0:8000",
+          "MCP_SSE_PATH": "/mcp",
+          "MCP_SSE_POST_PATH": "/adapters/fdic-bank-api/message",
+          "FDIC_MCP_LOG_DIR": "/tmp/logs"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 200 Response
+    description: Adapter created
+    request:
+      url: "{{baseUrl}}/adapters"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "name": "",
+            "imageName": "",
+            "imageVersion": "",
+            "description": ""
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "",
+            "name": "",
+            "imageName": "",
+            "imageVersion": "",
+            "environmentVariables": {},
+            "replicaCount": 0,
+            "protocol": "",
+            "connectionType": "",
+            "description": "",
+            "createdBy": "",
+            "createdAt": "",
+            "lastUpdatedAt": ""
+          }

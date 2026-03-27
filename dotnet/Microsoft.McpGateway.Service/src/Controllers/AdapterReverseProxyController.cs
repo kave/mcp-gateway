@@ -29,6 +29,59 @@ namespace Microsoft.McpGateway.Service.Controllers
         private readonly ILogger<AdapterReverseProxyController> logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
         /// <summary>
+        /// Support for MCP legacy SSE connection (initial GET that opens the event stream).
+        /// </summary>
+        [HttpGet("adapters/{name}/mcp")]
+        public async Task ForwardSseConnectionRequest(string name, CancellationToken cancellationToken)
+        {
+            if (!await EnsureAdapterReadAccessAsync(name, cancellationToken).ConfigureAwait(false))
+                return;
+
+            var targetAddress = await sessionRoutingHandler.GetNewSessionTargetAsync(name, HttpContext, cancellationToken).ConfigureAwait(false);
+            if (targetAddress == null)
+            {
+                HttpContext.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                return;
+            }
+
+            var proxiedRequest = HttpProxy.CreateProxiedHttpRequest(HttpContext, (uri) => ReplaceUriAddress(uri, targetAddress));
+            using var client = httpClientFactory.CreateClient(Constants.HttpClientNames.AdapterProxyClient);
+            var response = await client.SendAsync(proxiedRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            await HttpProxy.CopyProxiedHttpResponseAsync(HttpContext, response, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Support for MCP legacy SSE message posting.
+        /// </summary>
+        [HttpPost("adapters/{name}/message")]
+        public async Task ForwardSseMessageRequest(string name, CancellationToken cancellationToken)
+        {
+            if (!await EnsureAdapterReadAccessAsync(name, cancellationToken).ConfigureAwait(false))
+                return;
+
+            var sessionId = HttpContext.Request.Query["sessionId"].ToString();
+            string? targetAddress = null;
+
+            if (!string.IsNullOrEmpty(sessionId))
+            {
+                var (addr, exists) = await sessionStore.TryGetAsync(sessionId, cancellationToken).ConfigureAwait(false);
+                if (exists) targetAddress = addr;
+            }
+
+            targetAddress ??= await sessionRoutingHandler.GetNewSessionTargetAsync(name, HttpContext, cancellationToken).ConfigureAwait(false);
+            if (targetAddress == null)
+            {
+                HttpContext.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                return;
+            }
+
+            var proxiedRequest = HttpProxy.CreateProxiedHttpRequest(HttpContext, (uri) => ReplaceUriHost(uri, targetAddress));
+            using var client = httpClientFactory.CreateClient(Constants.HttpClientNames.AdapterProxyClient);
+            var response = await client.SendAsync(proxiedRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            await HttpProxy.CopyProxiedHttpResponseAsync(HttpContext, response, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
         /// Support for MCP streamable HTTP connection.
         /// </summary>
         [HttpPost("mcp")]
@@ -89,6 +142,22 @@ namespace Microsoft.McpGateway.Service.Controllers
             }
 
             return true;
+        }
+
+        // Replaces only the host/port of a URI, preserving the full path and query.
+        // Used for SSE message proxying where the backend route matches the full gateway path.
+        private static Uri ReplaceUriHost(Uri originalUri, string newAddress)
+        {
+            ArgumentNullException.ThrowIfNull(originalUri);
+            ArgumentException.ThrowIfNullOrEmpty(newAddress);
+
+            var newBaseUri = new Uri(newAddress, UriKind.Absolute);
+            return new UriBuilder(newBaseUri.Scheme, newBaseUri.Host, newBaseUri.Port)
+            {
+                Path = originalUri.AbsolutePath,
+                Query = originalUri.Query.TrimStart('?'),
+                Fragment = originalUri.Fragment.TrimStart('#')
+            }.Uri;
         }
 
         private static Uri ReplaceUriAddress(Uri originalUri, string newAddress)

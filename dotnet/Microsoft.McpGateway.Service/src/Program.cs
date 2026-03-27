@@ -11,6 +11,7 @@ using Microsoft.McpGateway.Management.Authorization;
 using Microsoft.McpGateway.Management.Deployment;
 using Microsoft.McpGateway.Management.Service;
 using Microsoft.McpGateway.Management.Store;
+using Microsoft.McpGateway.Service;
 using Microsoft.McpGateway.Service.Authentication;
 using Microsoft.McpGateway.Service.Routing;
 using Microsoft.McpGateway.Service.Session;
@@ -133,5 +134,6 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<McpAuditMiddleware>();
 app.MapControllers();
 await app.RunAsync();

@@ -1,0 +1,40 @@
+# MCP Gateway – Sample Servers Override
+#
+# Adds sample server containers to the stack.
+# Use together with docker-compose.yml:
+#
+#   docker compose -f deployment/docker/docker-compose.yml \
+#                  -f deployment/docker/docker-compose.samples.yml up
+#
+# Run from the repo root so the build contexts resolve correctly.
+#
+# These containers run the sample servers directly; they are NOT deployed via
+# the adapter/tool management API (which deploys to Kubernetes). Use them to
+# test the proxy routing without going through the full K8s deployment flow.
+#
+# Connect your MCP client directly to:
+#   http://localhost:8001/mcp  (mcp-example)
+#   http://localhost:8002/mcp  (weather-tool)
+
+services:
+  mcp-example:
+    build:
+      context: ../../sample-servers/mcp-example
+      dockerfile: Dockerfile
+    image: localhost:5000/mcp-example:1.0.0
+    ports:
+      - "8001:8000"
+    restart: unless-stopped
+
+  weather-tool:
+    build:
+      context: ../../sample-servers/tool-example
+      dockerfile: Dockerfile
+    image: localhost:5000/weather-tool:1.0.0
+    ports:
+      - "8002:8000"
+    restart: unless-stopped
+
+  fdic-bank-api:
+    image: fdic-bank-find-mcp-server:main
+    restart: unless-stopped

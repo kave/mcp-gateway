@@ -1,0 +1,51 @@
+info:
+  name: Remove a registered tool
+  type: http
+  seq: 12
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/tools/:name"
+  params:
+    - name: name
+      value: ""
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: 204 Response
+    description: Tool deleted
+    request:
+      url: "{{baseUrl}}/tools/:name"
+      method: DELETE
+      params:
+        - name: name
+          value: ""
+          type: path
+    response:
+      status: 204
+      statusText: No Content
+      body:
+        type: text
+        data: ""
+  - name: 400 Response
+    description: Bad request
+    request:
+      url: "{{baseUrl}}/tools/:name"
+      method: DELETE
+      params:
+        - name: name
+          value: ""
+          type: path
+    response:
+      status: 400
+      statusText: Bad Request
+      body:
+        type: text
+        data: ""

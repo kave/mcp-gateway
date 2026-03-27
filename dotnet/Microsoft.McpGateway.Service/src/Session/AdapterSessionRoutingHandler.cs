@@ -51,7 +51,8 @@ namespace Microsoft.McpGateway.Service.Session
 
         public static string? GetSessionId(HttpResponseMessage responseMessage)
         {
-            responseMessage.EnsureSuccessStatusCode();
+            if (!responseMessage.IsSuccessStatusCode)
+                return null;
             if (responseMessage.Headers.TryGetValues("mcp-session-id", out var sessionIdValues))
             {
                 var sessionId = sessionIdValues.FirstOrDefault();
